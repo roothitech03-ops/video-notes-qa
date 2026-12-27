@@ -1,0 +1,1404 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Video Notes Q&amp;A</title>
+<style>
+  :root{
+    --bg:#0c1118; --panel:#141c26; --panel2:#101722; --line:#263242;
+    --text:#eef3f8; --muted:#a7b4c2; --faint:#7e8fa1;
+    --accent:#35d0ba; --accent-ink:#06231e; --amber:#ffc857; --amber-bg:#2a2110;
+    --danger:#ff8a8a; --danger-bg:#2b1518; --ok:#7ee2a8;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+    font-size:16px; line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:20px 16px 56px}
+  h1{font-size:clamp(26px,6vw,40px);line-height:1.15;margin:6px 0 10px;letter-spacing:-.02em}
+  h1 .hl{color:var(--accent)}
+  .lead{color:var(--muted);font-size:17px;margin:0 0 16px;max-width:62ch}
+  .money{
+    background:var(--amber-bg);border:1px solid #57451c;border-radius:var(--radius);
+    padding:14px 16px;margin:0 0 20px;font-size:15.5px;
+  }
+  .money strong{color:var(--amber)}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 16px;margin:0 0 16px;
+  }
+  .step-head{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+  .step-num{
+    flex:0 0 auto;width:34px;height:34px;border-radius:50%;
+    background:var(--accent);color:var(--accent-ink);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;
+  }
+  .step-head h2{font-size:20px;margin:0;letter-spacing:-.01em}
+  .hint{color:var(--muted);font-size:14.5px;margin:6px 0 12px}
+  .hint a,.card a{color:var(--accent)}
+  label.field{display:block;font-weight:650;margin:14px 0 6px;font-size:15px}
+  label.field:first-of-type{margin-top:8px}
+  input[type="text"],input[type="password"],input[type="url"],input[type="file"],
+  select,textarea{
+    width:100%;min-height:52px;padding:12px 14px;font-size:16px;
+    background:var(--panel2);color:var(--text);
+    border:1px solid var(--line);border-radius:12px;outline:none;
+    font-family:inherit;
+  }
+  textarea{min-height:84px;resize:vertical;line-height:1.5}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+  input::placeholder,textarea::placeholder{color:var(--faint)}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1 1 0}
+  .grid2{display:grid;grid-template-columns:1fr;gap:0 14px}
+  @media(min-width:640px){.grid2{grid-template-columns:1fr 1fr}}
+  button{
+    min-height:52px;padding:12px 18px;font-size:16px;font-weight:700;
+    border-radius:12px;border:1px solid var(--line);
+    background:#1c2735;color:var(--text);cursor:pointer;font-family:inherit;
+  }
+  button:active{transform:translateY(1px)}
+  button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .btn-primary{
+    width:100%;background:var(--accent);color:var(--accent-ink);border-color:transparent;
+    font-size:18px;min-height:60px;border-radius:14px;margin-top:16px;
+  }
+  .btn-small{min-height:48px;font-size:15px;padding:10px 14px}
+  .btn-danger{color:var(--danger)}
+  .key-row{display:flex;gap:10px}
+  .key-row input{flex:1 1 auto;min-width:0}
+  .key-row button{flex:0 0 auto}
+  .status-line{font-size:14.5px;color:var(--muted);margin:10px 0 0;min-height:1.4em}
+  .status-line.ok{color:var(--ok)}
+  .warn-note{
+    border:1px solid #57451c;background:var(--amber-bg);border-radius:12px;
+    padding:12px 14px;font-size:14.5px;margin:14px 0 0;
+  }
+  .privacy-note{
+    border:1px solid var(--line);background:var(--panel2);border-radius:12px;
+    padding:12px 14px;font-size:14.5px;color:var(--muted);margin:14px 0 0;
+  }
+  ol.steps{margin:8px 0;padding-left:22px;color:var(--muted);font-size:15px}
+  ol.steps li{margin:5px 0}
+  .source-toggle{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 4px}
+  .source-toggle label{
+    display:flex;align-items:center;gap:10px;min-height:56px;padding:12px 14px;
+    border:1px solid var(--line);border-radius:12px;background:var(--panel2);
+    font-weight:650;cursor:pointer;font-size:15.5px;
+  }
+  .source-toggle input{width:22px;height:22px;accent-color:var(--accent);flex:0 0 auto;margin:0}
+  .source-toggle label:has(input:checked){border-color:var(--accent);background:#122a2c}
+  .file-info{font-size:14.5px;color:var(--muted);margin:10px 0 0;word-break:break-word}
+  details{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:6px 16px;margin:0 0 16px}
+  summary{min-height:52px;display:flex;align-items:center;font-weight:750;font-size:16.5px;cursor:pointer;padding:8px 0}
+  details .inner{padding:0 0 14px;color:var(--muted);font-size:15px}
+  details .inner p{margin:8px 0}
+  #progressBox{
+    display:none;border:1px solid #1e4d46;background:#0f2422;border-radius:var(--radius);
+    padding:16px;margin:0 0 16px;font-size:16px;
+  }
+  #progressBox.show{display:block}
+  #progressBox .big{font-weight:800;font-size:18px;color:var(--accent)}
+  .spinner{
+    width:26px;height:26px;border-radius:50%;flex:0 0 auto;
+    border:3px solid #1e4d46;border-top-color:var(--accent);
+    animation:spin 0.9s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){.spinner{animation:none}html{scroll-behavior:auto}}
+  .progress-flex{display:flex;gap:14px;align-items:flex-start}
+  #errorBox{
+    display:none;border:1px solid #5c2b30;background:var(--danger-bg);color:#ffd7d7;
+    border-radius:var(--radius);padding:16px;margin:0 0 16px;font-size:15.5px;white-space:pre-wrap;word-break:break-word;
+  }
+  #errorBox.show{display:block}
+  #toast{
+    display:none;border:1px solid #1e4d46;background:#0f2422;color:var(--ok);
+    border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:15px;
+  }
+  #toast.show{display:block}
+  #notesSection{display:none}
+  #notesSection.show{display:block}
+  .notes-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+  @media(min-width:640px){.notes-actions{grid-template-columns:repeat(4,1fr)}}
+  .btn-continue{width:100%;background:#1c2735;border-color:#1e4d46;color:var(--accent);font-size:16.5px}
+  #notesContent{
+    background:var(--panel2);border:1px solid var(--line);border-radius:14px;
+    padding:20px 18px;font-size:17px;line-height:1.75;word-break:break-word;overflow-wrap:anywhere;
+  }
+  #notesContent h1{font-size:26px;margin:4px 0 14px}
+  #notesContent h2{font-size:21px;margin:30px 0 10px;padding-top:18px;border-top:1px solid var(--line);color:var(--accent)}
+  #notesContent h3{font-size:18.5px;margin:22px 0 8px}
+  #notesContent h4{font-size:17px;margin:18px 0 6px}
+  #notesContent p{margin:10px 0}
+  #notesContent ul,#notesContent ol{margin:10px 0;padding-left:24px}
+  #notesContent li{margin:6px 0}
+  #notesContent code{background:#1c2735;padding:2px 6px;border-radius:6px;font-size:.92em}
+  #notesContent pre{background:#0a0f16;border:1px solid var(--line);border-radius:12px;padding:14px;white-space:pre-wrap;word-break:break-word;font-size:14.5px;line-height:1.6}
+  #notesContent blockquote{margin:12px 0;padding:4px 0 4px 14px;border-left:3px solid var(--accent);color:var(--muted)}
+  #notesContent hr{border:none;border-top:1px solid var(--line);margin:24px 0}
+  #notesContent a{color:var(--accent)}
+  .table-wrap{margin:14px 0}
+  #notesContent table{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed}
+  #notesContent th,#notesContent td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top;word-break:break-word}
+  #notesContent th{background:#1c2735}
+  .history-item{
+    border:1px solid var(--line);border-radius:14px;background:var(--panel2);
+    padding:14px;margin:0 0 12px;
+  }
+  .history-item .h-title{font-weight:750;font-size:16.5px;margin:0 0 4px;word-break:break-word}
+  .history-item .h-meta{color:var(--muted);font-size:14px;margin:0 0 12px;word-break:break-all}
+  .history-item .row button{flex:1 1 0}
+  .empty-note{color:var(--muted);font-size:15px;margin:6px 0}
+  #testSection{display:none;border:1px solid #57451c;background:var(--amber-bg);border-radius:var(--radius);padding:16px;margin:0 0 16px}
+  #testSection.show{display:block}
+  #testSection h2{margin:0 0 10px;font-size:19px}
+  #testSection ul{margin:0;padding-left:20px;font-size:15px}
+  #testSection li{margin:6px 0}
+  .pass{color:var(--ok);font-weight:800}
+  .fail{color:var(--danger);font-weight:800}
+  .foot-note{color:var(--faint);font-size:14px;text-align:center;margin:26px 0 0;line-height:1.6}
+  @media print{
+    body{background:#fff;color:#000;padding:0}
+    .wrap{max-width:none;padding:0}
+    .wrap>*{display:none !important}
+    #notesSection{display:block !important;border:none;background:#fff;padding:0;margin:0}
+    #notesSection .step-head,#notesSection .hint,.notes-actions,.btn-continue{display:none !important}
+    #notesContent{background:#fff;border:none;color:#000;padding:0;font-size:12.5pt;line-height:1.6}
+    #notesContent h2{color:#000;border-top:1px solid #999}
+    #notesContent code{background:#eee}
+    #notesContent pre{background:#f5f5f5;border-color:#bbb}
+    #notesContent th{background:#eee}
+    #notesContent th,#notesContent td{border-color:#999}
+    #notesContent a{color:#000}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Actual video dekh ke <span class="hl">detailed Q&amp;A notes</span></h1>
+  <p class="lead">Ye transcript wala aadha-adhura kaam nahi hai. Google ka Gemini model poori video <strong>dekhta aur sunta</strong> hai — teacher ki awaaz ke saath board, slides, screen aur diagrams bhi — aur phir topic-wise detailed notes, saare solved examples aur exam wale Question–Answer bana ke deta hai.</p>
+
+  <div class="money">
+    <strong>Paisa wala sawaal pehle: ₹0.</strong> Tumhari apni <strong>free</strong> Gemini API key lagegi, card nahi lagega.
+    Key banate time <strong>billing ON bilkul mat karna</strong> — billing off hai to paisa kat hi nahi sakta;
+    free limit khatm hui to bas error aayega, bill nahi banega.
+  </div>
+
+  <section id="testSection" aria-label="Self-check">
+    <h2>Self-check (?test=1)</h2>
+    <ul id="testList"></ul>
+    <p id="testSummary" style="font-weight:800;margin:12px 0 0"></p>
+  </section>
+
+  <!-- STEP 1 : KEY -->
+  <section class="card" id="keyCard">
+    <div class="step-head"><span class="step-num">1</span><h2>Apni free Gemini key daalo</h2></div>
+    <p class="hint">Key sirf <strong>isi phone/browser me</strong> save hoti hai aur seedha Google ko jaati hai — beech me koi aur server nahi hai. <strong>Key chat me kabhi mat bhejna</strong>, kisi ko bhi nahi.</p>
+
+    <label class="field" for="apiKey">Gemini API key</label>
+    <div class="key-row">
+      <input type="password" id="apiKey" placeholder="Yahan apni key paste karo" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <button type="button" id="toggleKeyBtn" class="btn-small">Dikhao</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button type="button" id="saveKeyBtn" class="btn-small">Key is phone par save karo</button>
+      <button type="button" id="deleteKeyBtn" class="btn-small btn-danger">Key mitao</button>
+    </div>
+    <p class="status-line" id="keyStatus" aria-live="polite"></p>
+
+    <p class="hint" style="margin-top:16px"><strong>Key kahan se milegi (2 minute, bilkul free):</strong></p>
+    <ol class="steps">
+      <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> kholo aur apne Google account se sign in karo.</li>
+      <li><strong>“Create API key”</strong> par tap karo.</li>
+      <li>Jo key bane, use <strong>copy</strong> karke upar wale box me paste kar do.</li>
+      <li>Card nahi manga jayega. Kahin <strong>billing / upgrade</strong> dikhe to use <strong>ON mat karna</strong> — free key bina billing ke chalti hai.</li>
+    </ol>
+
+    <div class="privacy-note">
+      <strong>Ek zaroori baat:</strong> Google free tier par bheja gaya content product improvement ke liye use kar sakta hai.
+      Isliye <strong>private/personal video mat daalo</strong> — sirf padhai wali public videos ke liye ye tool use karo.
+    </div>
+  </section>
+
+  <!-- STEP 2 : VIDEO -->
+  <section class="card">
+    <div class="step-head"><span class="step-num">2</span><h2>Video chuno</h2></div>
+
+    <div class="source-toggle" role="radiogroup" aria-label="Video kahan se loge">
+      <label><input type="radio" name="sourceMode" value="youtube" checked /> YouTube link</label>
+      <label><input type="radio" name="sourceMode" value="file" /> Phone se video file</label>
+    </div>
+
+    <div id="youtubePanel">
+      <label class="field" for="videoUrl">YouTube video ka link</label>
+      <input type="url" id="videoUrl" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <p class="hint">Sirf <strong>public</strong> videos chalengi — private ya unlisted video Google nahi dekh payega. Shorts/live/embed wala link bhi chalega, tool khud sahi link bana lega.</p>
+    </div>
+
+    <div id="filePanel" style="display:none">
+      <label class="field" for="videoFile">Phone se chhoti video file (zyada se zyada 18 MB)</label>
+      <input type="file" id="videoFile" accept="video/*" />
+      <p class="file-info" id="fileInfo">18 MB se badi file nahi chalegi — badi video ke liye use YouTube par daal ke link wala tareeka use karo.</p>
+      <div class="row" style="margin-top:10px">
+        <button type="button" id="clearFileBtn" class="btn-small">File hatao</button>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <label class="field" for="startTime">Shuru ka time (optional)</label>
+        <input type="text" id="startTime" placeholder="jaise 10:30" inputmode="numeric" autocomplete="off" />
+      </div>
+      <div>
+        <label class="field" for="endTime">Aakhri time (optional)</label>
+        <input type="text" id="endTime" placeholder="jaise 25:00" inputmode="numeric" autocomplete="off" />
+      </div>
+    </div>
+    <p class="hint">Time <strong>mm:ss</strong> ya <strong>h:mm:ss</strong> me likho (jaise 10:30 matlab 10 minute 30 second se). Lambi video ho to use <strong>20–30 minute ke hisso me baant</strong> ke ek-ek hissa bhejo — notes zyada detailed aur sahi banege, free limit bhi bachegi.</p>
+  </section>
+
+  <!-- STEP 3 : OPTIONS -->
+  <section class="card">
+    <div class="step-head"><span class="step-num">3</span><h2>Notes kaise chahiye</h2></div>
+
+    <div class="grid2">
+      <div>
+        <label class="field" for="modelSelect">Model (sab free tier par hain)</label>
+        <select id="modelSelect">
+          <option value="gemini-helium" selected>Gemini Helium — naya / best</option>
+          <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+          <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
+          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite — zyada daily limit, halka</option>
+        </select>
+      </div>
+      <div>
+        <label class="field" for="claritySelect">Board ki safaai</label>
+        <select id="claritySelect">
+          <option value="high" selected>High — board/formula saaf dikhega (best)</option>
+          <option value="low">Low — lambi video (1 ghante+) ke liye</option>
+        </select>
+      </div>
+      <div>
+        <label class="field" for="languageSelect">Notes ki bhasha</label>
+        <select id="languageSelect">
+          <option value="hinglish" selected>Hinglish (Roman Urdu) — jaise hum baat karte hain</option>
+          <option value="hindi">Hindi (Devanagari)</option>
+          <option value="english">English</option>
+        </select>
+      </div>
+      <div>
+        <label class="field" for="detailSelect">Detail kitni ho</label>
+        <select id="detailSelect">
+          <option value="full" selected>Full detail — kuchh na chhoote (time zyada lagega)</option>
+          <option value="normal">Normal detail — thoda tez</option>
+        </select>
+      </div>
+    </div>
+
+    <label class="field" for="extraInstruction">Kuchh khaas bolna hai to yahan likho (optional)</label>
+    <textarea id="extraInstruction" placeholder="jaise: sirf numericals par zyada focus karo / board wale formulas ek-ek karke samjhao"></textarea>
+
+    <button type="button" id="generateBtn" class="btn-primary">Video dekh ke notes banao</button>
+    <p class="hint" id="runHint" style="text-align:center;margin-top:10px">Notes banne me <strong>2–10 minute</strong> lag sakte hain. App me ye kaam <strong>background me</strong> chalta hai — tum dusra kaam kar sakte ho, screen band bhi kar sakte ho. Tayyar hone par notification aayega.</p>
+  </section>
+
+  <div id="progressBox" aria-live="polite">
+    <div class="progress-flex">
+      <div class="spinner" aria-hidden="true"></div>
+      <div>
+        <div class="big" id="progressTitle">Google video dekh raha hai…</div>
+        <div id="progressText">0 second ho gaye. 2–10 minute lag sakte hain — background me chal raha hai, dusra kaam kar sakte ho.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="errorBox" role="alert"></div>
+  <div id="toast" aria-live="polite"></div>
+
+  <!-- NOTES -->
+  <section class="card" id="notesSection">
+    <div class="step-head"><span class="step-num">✓</span><h2>Tumhare notes</h2></div>
+    <p class="hint">Notes perfect hone ki guarantee nahi hoti — isliye har topic ke saath <strong>timestamp</strong> diya hai, taaki shak ho to video me wahi minute khol ke khud check kar sako.</p>
+
+    <div class="notes-actions">
+      <button type="button" id="copyBtn" class="btn-small">Copy karo</button>
+      <button type="button" id="downloadMdBtn" class="btn-small">.md download</button>
+      <button type="button" id="downloadTxtBtn" class="btn-small">.txt download</button>
+      <button type="button" id="printBtn" class="btn-small">Print / PDF</button>
+    </div>
+
+    <div id="notesContent"></div>
+
+    <button type="button" id="continueBtn" class="btn-continue" style="margin-top:16px">Notes adhoore lage? Aage badhao</button>
+    <p class="hint">Ye button wahi video dobara bhej ke notes ko <strong>wahin se aage</strong> badhata hai jahan wo ruke the — repeat ya summary nahi karega.</p>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="card">
+    <div class="step-head"><span class="step-num">↺</span><h2>Saved notes (is phone par)</h2></div>
+    <p class="hint">Aakhri 10 notes yahin is phone/browser me save rehte hain. Kahin upload nahi hote.</p>
+    <div id="historyList"></div>
+  </section>
+
+  <!-- NO-KEY FALLBACK -->
+  <details id="fallbackDetails">
+    <summary>Key nahi banana? Bina key wala free tareeka</summary>
+    <div class="inner">
+      <p>Agar key banana jhanjhat lage, to wahi kaam haath se bhi ho sakta hai — bilkul free:</p>
+      <ol class="steps">
+        <li>Neeche wala button dabaa ke <strong>poora prompt copy</strong> karo (upar chuni hui bhasha/settings ke hisaab se banega).</li>
+        <li><a href="https://aistudio.google.com" target="_blank" rel="noopener">aistudio.google.com</a> kholo, sign in karo.</li>
+        <li>Wahan apni <strong>video file add karo ya YouTube link</strong> do.</li>
+        <li>Copy kiya hua prompt paste karke bhej do — notes wahin ban jayenge.</li>
+      </ol>
+      <button type="button" id="copyPromptBtn" class="btn-small" style="width:100%">Poora prompt copy karo</button>
+    </div>
+  </details>
+
+  <details>
+    <summary>Ye tool kaise kaam karta hai / dhyaan do</summary>
+    <div class="inner">
+      <p>• Ye page tumhari key aur video seedha Google (Gemini) ko bhejta hai. Beech me koi apna server nahi hai, koi account nahi, koi paid feature nahi.</p>
+      <p>• Model video ki <strong>awaaz + tasveer dono</strong> dekhta hai, isliye board par likha wo bhi aata hai jo teacher ne bola hi nahi — aisi jagah notes me <strong>[board par likha]</strong> mark hoga.</p>
+      <p>• Free limit roz ki hoti hai. Limit khatm ho to paisa nahi katega, sirf error aayega — agle din ya Flash-Lite model se phir try karo.</p>
+      <p>• Ye file phone me save kar lo to bina internet ke khul jayegi; notes banane ke liye internet lagega kyunki video Google ko bhejni padti hai.</p>
+      <p>• Key aur saved notes sirf isi browser me rehte hain. Browser ka data clear karoge to key dobara daalni padegi.</p>
+    </div>
+  </details>
+
+  <p class="foot-note">Padhai ke liye banaya gaya free tool hai.<br/>Key kabhi chat me mat bhejna — key sirf upar wale box me daalo.</p>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- chhoti madad ---------- */
+  function $(id){ return document.getElementById(id); }
+  function trim(s){ return (s == null ? "" : String(s)).replace(/^\s+|\s+$/g,""); }
+
+  var KEY_STORE = "videoNotesGeminiKey";
+  var HISTORY_STORE = "videoNotesHistoryV1";
+  var MAX_FILE_BYTES = 18 * 1024 * 1024;
+
+  function storageGet(k){
+    try { return window.localStorage.getItem(k); } catch(e){ return null; }
+  }
+  function storageSet(k,v){
+    try { window.localStorage.setItem(k,v); return true; } catch(e){ return false; }
+  }
+  function storageRemove(k){
+    try { window.localStorage.removeItem(k); } catch(e){}
+  }
+
+  function escapeHtml(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+
+  /* ---------- YouTube link theek karna ---------- */
+  function normalizeYouTubeUrl(input){
+    var s = trim(input);
+    if(!s) return null;
+    var id = null, m;
+    // sirf video ID paste kar di ho to
+    if(/^[A-Za-z0-9_-]{11}$/.test(s)) id = s;
+    if(!id){
+      m = s.match(/[?&]v=([A-Za-z0-9_-]{6,20})/);
+      if(m) id = m[1];
+    }
+    if(!id){
+      m = s.match(/(?:youtu\.be\/|youtube\.com\/(?:shorts|live|embed|v)\/)([A-Za-z0-9_-]{6,20})/);
+      if(m) id = m[1];
+    }
+    if(!id) return null;
+    return "https://www.youtube.com/watch?v=" + id;
+  }
+
+  /* ---------- time parse: mm:ss ya h:mm:ss ---------- */
+  function parseTimeToSeconds(input){
+    var s = trim(input);
+    if(!s) return null;
+    if(/^\d+$/.test(s)) return parseInt(s,10); // sirf seconds likhe hon to
+    var parts = s.split(":");
+    if(parts.length < 2 || parts.length > 3) return NaN;
+    var nums = [], i, n;
+    for(i=0;i<parts.length;i++){
+      if(!/^\d+$/.test(trim(parts[i]))) return NaN;
+      n = parseInt(parts[i],10);
+      nums.push(n);
+    }
+    if(parts.length === 2){
+      if(nums[1] >= 60) return NaN;
+      return nums[0]*60 + nums[1];
+    }
+    if(nums[1] >= 60 || nums[2] >= 60) return NaN;
+    return nums[0]*3600 + nums[1]*60 + nums[2];
+  }
+
+  function formatTimestamp(totalSeconds){
+    var s = Math.max(0, Math.floor(totalSeconds));
+    var h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+    function pad(n){ return (n<10?"0":"")+n; }
+    if(h>0) return h+":"+pad(m)+":"+pad(sec);
+    return pad(m)+":"+pad(sec);
+  }
+
+  /* ---------- prompt ---------- */
+  function languageInstruction(lang){
+    if(lang === "hindi") return "Write the ENTIRE output in Hindi using Devanagari script (technical terms/formulas may stay in English/Unicode symbols).";
+    if(lang === "english") return "Write the ENTIRE output in simple, clear English.";
+    return "Write the ENTIRE output in Hinglish (Roman Urdu/Hindi in Roman script, the way students actually talk), keeping technical terms, formulas and headings' key words in English where natural. Do NOT use Devanagari script.";
+  }
+
+  function buildPrompt(opts){
+    opts = opts || {};
+    var lang = opts.language || "hinglish";
+    var lines = [];
+    lines.push("You are an expert study-notes maker. WATCH the attached/linked video properly using BOTH the audio AND the visuals (board, slides, screen, diagrams, handwriting, teacher's gestures/pointing).");
+    lines.push("");
+    lines.push("STRICT RULES:");
+    lines.push("- This is NOT a transcript and NOT a summary. Do not write what was merely said in order; teach the content back as complete, detailed study notes.");
+    lines.push("- Content that is only written/shown on the board/slides/screen and never spoken MUST still be captured, and marked with [board par likha].");
+    lines.push("- Cover the video from start to end, in the same order it is taught. Nothing that is taught may be skipped, however small.");
+    lines.push("- Do NOT add anything that is not in the video. No outside knowledge, no extra examples, no invented values.");
+    lines.push("- If something is unclear (audio or board), write [mm:ss par unclear — video me check karo] with the real timestamp. Never guess.");
+    lines.push("- Use real timestamps from the video everywhere asked, in [mm:ss] or [h:mm:ss] format.");
+    lines.push("- Write formulas in plain Unicode (x², y'', √, ∫, π, ≤, ≥, →, ∞, θ, Δ). Do NOT use LaTeX and do NOT use $...$ anywhere.");
+    lines.push("- " + languageInstruction(lang));
+    if(opts.link) lines.push("- Video link: " + opts.link);
+    if(opts.startSec != null || opts.endSec != null){
+      var from = (opts.startSec != null) ? formatTimestamp(opts.startSec) : "start";
+      var to = (opts.endSec != null) ? formatTimestamp(opts.endSec) : "end";
+      lines.push("- IMPORTANT: Only cover the part of the video from " + from + " to " + to + ". Ignore everything outside this range, and use the video's real timestamps (not restarted from zero).");
+    }
+    lines.push("");
+    lines.push("OUTPUT FORMAT (Markdown, exactly this structure; translate the headings into the output language but keep the same 7 sections and order):");
+    lines.push("");
+    lines.push("# <Video ka title/topic>");
+    lines.push("Video link, total duration, aur ek line me: ye notes video ke kis hisse ko cover karte hain.");
+    lines.push("");
+    lines.push("## 1. Poori video ka map (timestamp ke saath)");
+    lines.push("Har topic ke liye ek line: [mm:ss–mm:ss] Topic ka naam — ek line me kya padhaya gaya.");
+    lines.push("");
+    lines.push("## 2. Detailed notes (topic-wise)");
+    lines.push("Har topic ke liye ### heading with timestamp range [mm:ss–mm:ss]. Uske andar:");
+    lines.push("- Har definition, rule, formula aur theorem bilkul exact likho, phir uska simple matlab apne shabdon me samjhao.");
+    lines.push("- Board/slide/screen par likha text word-by-word utaaro (jo bola nahi gaya, use [board par likha] mark karo).");
+    lines.push("- Teacher ne jo wajah/reason di, jo trick/shortcut bataya, aur jahan warning di (\"yahan galti hoti hai\"), wo sab likho.");
+    lines.push("- Diagram/figure ho to use shabdon me describe karo — saare labels, values aur arrows ke saath.");
+    lines.push("- Koi step ya baat chhodo mat. Detail hi is kaam ka maksad hai; lamba hona bilkul theek hai.");
+    lines.push("");
+    lines.push("## 3. Video ke saare solved examples/questions");
+    lines.push("Video me solve kiya gaya HAR example/question, ek bhi chhoote bina:");
+    lines.push("### Example N [mm:ss]");
+    lines.push("- Pehle exact question jaisa video me diya gaya tha.");
+    lines.push("- Phir poora step-by-step solution, har step ke saath ye bhi ki wo step kyun liya gaya.");
+    lines.push("- Aakhir me final answer **bold** me.");
+    lines.push("Agar video me koi solved example hai hi nahi, to saaf likho ki is video me koi solved example nahi hai.");
+    lines.push("");
+    lines.push("## 4. Question–Answer (Q&A — exam ke liye)");
+    lines.push("- Pehle wo sawaal jo teacher ne khud video me poochhe (unke jawab ke saath).");
+    lines.push("- Phir har topic par 2–3 exam-style sawaal jo isi video ke content se bante hain.");
+    lines.push("- Format har sawaal ke liye exactly aisa rakho:");
+    lines.push("**Q1. <sawaal>** [mm:ss]");
+    lines.push("**Ans:** <detail me, multi-step jawab — sirf ek line ka jawab nahi>");
+    lines.push("");
+    lines.push("## 5. Formula / important points table");
+    lines.push("| Formula/Point | Kab use hota hai | Timestamp |");
+    lines.push("|---|---|---|");
+    lines.push("Video ke saare important formulas/points is table me daalo.");
+    lines.push("");
+    lines.push("## 6. Common galtiyan aur traps");
+    lines.push("Video me batayi gayi galtiyan, confusion wali jagahen aur exam traps — timestamp ke saath.");
+    lines.push("");
+    lines.push("## 7. Aakhri revision checklist");
+    lines.push("- [ ] Har topic/formula/example ke liye ek checklist line, taaki revision me tick kar saken.");
+    lines.push("");
+    lines.push("SELF-CHECK BEFORE FINISHING: Khatm karne se pehle khud check karo ki video ke start se end tak (ya diye gaye time range me) har topic, har example, har formula aur board par likhi har baat cover ho gayi hai. Jo bhi reh gaya ho, use pehle add karo, phir jawab khatm karo. Detail is the point — lamba jawab bilkul theek hai, adhoora jawab nahi.");
+    if(opts.extra && trim(opts.extra)){
+      lines.push("");
+      lines.push("STUDENT KI KHAAS BAAT (ise bhi dhyaan me rakho): " + trim(opts.extra));
+    }
+    return lines.join("\n");
+  }
+
+  function buildContinuePrompt(opts, existingNotes){
+    var tail = existingNotes.length > 6000 ? existingNotes.slice(existingNotes.length - 6000) : existingNotes;
+    var lines = [];
+    lines.push("You are continuing detailed study notes for the SAME attached/linked video. WATCH the video again using BOTH audio AND visuals (board/slides/screen/diagrams/handwriting).");
+    lines.push("");
+    lines.push("Neeche wo notes hain jo ab tak ban chuke hain (aakhri hissa diya hai). Tumhe notes ko EXACTLY wahin se aage badhana hai jahan ye ruk gaye hain:");
+    lines.push("- Jo pehle likha ja chuka hai use repeat mat karo, summary mat banao, dobara shuru mat karo.");
+    lines.push("- Jahan notes adhoore ruke hain (aadha topic, aadha example, ya bache hue sections), wahin se aage ka poora hissa likho.");
+    lines.push("- Wahi structure follow karo: detailed topic notes, saare bache hue solved examples (### Example N [mm:ss], step-by-step, final answer **bold**), phir Question–Answer (Q&A) section (**Q1...** [mm:ss] / **Ans:** detail jawab), formula table, common galtiyan, aur aakhri revision checklist — jo section pehle hi poora ho chuka hai use dobara mat likho.");
+    lines.push("- Board par likha jo bola nahi gaya, use [board par likha] mark karo. Formulas plain Unicode me (x², √, ∫, π, ≤, →), LaTeX/$...$ bilkul nahi.");
+    lines.push("- Video me jo nahi hai wo mat jodo. Unclear ho to [mm:ss par unclear — video me check karo] likho, guess mat karo.");
+    lines.push("- " + languageInstruction(opts.language || "hinglish"));
+    if(opts.link) lines.push("- Video link: " + opts.link);
+    if(opts.startSec != null || opts.endSec != null){
+      var from = (opts.startSec != null) ? formatTimestamp(opts.startSec) : "start";
+      var to = (opts.endSec != null) ? formatTimestamp(opts.endSec) : "end";
+      lines.push("- Sirf " + from + " se " + to + " tak ka hissa cover karo, real timestamps ke saath.");
+    }
+    if(opts.extra && trim(opts.extra)){
+      lines.push("- STUDENT KI KHAAS BAAT: " + trim(opts.extra));
+    }
+    lines.push("");
+    lines.push("SELF-CHECK: Khatm karne se pehle check karo ki video ka bacha hua har topic/example/formula cover ho gaya hai. Detail is the point — lamba theek hai, adhoora nahi.");
+    lines.push("");
+    lines.push("=== AB TAK KE NOTES (aakhri hissa) — ISKE AAGE SE LIKHO ===");
+    lines.push(tail);
+    lines.push("=== NOTES YAHAN RUKE THE — AB AAGE BADHAO ===");
+    return lines.join("\n");
+  }
+
+  /* ---------- Markdown ko surakshit HTML me badalna ---------- */
+  function renderInline(raw){
+    var s = escapeHtml(raw);
+    var codes = [];
+    s = s.replace(/`([^`]+)`/g, function(m, code){
+      codes.push(code);
+      return "\u0001" + (codes.length - 1) + "\u0002";
+    });
+    s = s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/__([^_]+)__/g, "<strong>$1</strong>");
+    s = s.replace(/~~([^~]+)~~/g, "<del>$1</del>");
+    s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+    s = s.replace(/\u0001(\d+)\u0002/g, function(m, i){
+      return "<code>" + codes[parseInt(i,10)] + "</code>";
+    });
+    return s;
+  }
+
+  function splitTableRow(line){
+    var t = trim(line);
+    if(t.charAt(0) === "|") t = t.slice(1);
+    if(t.charAt(t.length-1) === "|") t = t.slice(0, -1);
+    var cells = t.split("|"), out = [], i;
+    for(i=0;i<cells.length;i++) out.push(trim(cells[i]));
+    return out;
+  }
+  function isTableSeparator(line){
+    var t = trim(line);
+    return t.indexOf("-") !== -1 && /^\|?[\s:\-|]+\|?$/.test(t);
+  }
+  function isSpecialLine(line){
+    var t = trim(line);
+    if(!t) return true;
+    if(/^#{1,6}\s/.test(t)) return true;
+    if(/^```/.test(t)) return true;
+    if(/^(-{3,}|\*{3,}|_{3,})$/.test(t)) return true;
+    if(/^[-*+]\s+/.test(t)) return true;
+    if(/^\d+[.)]\s+/.test(t)) return true;
+    if(/^>\s?/.test(t)) return true;
+    if(t.charAt(0) === "|") return true;
+    return false;
+  }
+
+  function renderMarkdown(md){
+    var lines = String(md == null ? "" : md).replace(/\r\n?/g,"\n").split("\n");
+    var html = [], i = 0, line, t, m;
+    while(i < lines.length){
+      line = lines[i]; t = trim(line);
+      if(!t){ i++; continue; }
+
+      // code block
+      if(/^```/.test(t)){
+        var buf = [];
+        i++;
+        while(i < lines.length && !/^```/.test(trim(lines[i]))){ buf.push(lines[i]); i++; }
+        i++; // band karne wali ``` 
+        html.push("<pre>" + escapeHtml(buf.join("\n")) + "</pre>");
+        continue;
+      }
+      // heading
+      m = t.match(/^(#{1,6})\s+(.*)$/);
+      if(m){
+        var level = Math.min(m[1].length, 4);
+        html.push("<h" + level + ">" + renderInline(m[2]) + "</h" + level + ">");
+        i++; continue;
+      }
+      // hr
+      if(/^(-{3,}|\*{3,}|_{3,})$/.test(t)){ html.push("<hr>"); i++; continue; }
+      // table
+      if(t.charAt(0) === "|" && i+1 < lines.length && isTableSeparator(lines[i+1])){
+        var head = splitTableRow(line);
+        i += 2;
+        var rows = [];
+        while(i < lines.length && trim(lines[i]).charAt(0) === "|"){
+          rows.push(splitTableRow(lines[i])); i++;
+        }
+        var th = "", r, c, cellsHtml;
+        for(c=0;c<head.length;c++) th += "<th>" + renderInline(head[c]) + "</th>";
+        var body = "";
+        for(r=0;r<rows.length;r++){
+          cellsHtml = "";
+          for(c=0;c<head.length;c++) cellsHtml += "<td>" + renderInline(rows[r][c] || "") + "</td>";
+          body += "<tr>" + cellsHtml + "</tr>";
+        }
+        html.push('<div class="table-wrap"><table><thead><tr>' + th + "</tr></thead><tbody>" + body + "</tbody></table></div>");
+        continue;
+      }
+      // unordered / checklist
+      if(/^[-*+]\s+/.test(t)){
+        var items = [];
+        while(i < lines.length && /^[-*+]\s+/.test(trim(lines[i]))){
+          var item = trim(lines[i]).replace(/^[-*+]\s+/,"");
+          var check = item.match(/^\[([ xX])\]\s*(.*)$/);
+          if(check) items.push("<li>" + (check[1].toLowerCase()==="x" ? "☑ " : "☐ ") + renderInline(check[2]) + "</li>");
+          else items.push("<li>" + renderInline(item) + "</li>");
+          i++;
+        }
+        html.push("<ul>" + items.join("") + "</ul>");
+        continue;
+      }
+      // ordered
+      if(/^\d+[.)]\s+/.test(t)){
+        var oitems = [];
+        while(i < lines.length && /^\d+[.)]\s+/.test(trim(lines[i]))){
+          oitems.push("<li>" + renderInline(trim(lines[i]).replace(/^\d+[.)]\s+/,"")) + "</li>");
+          i++;
+        }
+        html.push("<ol>" + oitems.join("") + "</ol>");
+        continue;
+      }
+      // blockquote
+      if(/^>\s?/.test(t)){
+        var q = [];
+        while(i < lines.length && /^>\s?/.test(trim(lines[i]))){
+          q.push(trim(lines[i]).replace(/^>\s?/,"")); i++;
+        }
+        html.push("<blockquote>" + renderInline(q.join(" ")) + "</blockquote>");
+        continue;
+      }
+      // paragraph
+      var p = [t]; i++;
+      while(i < lines.length && trim(lines[i]) && !isSpecialLine(lines[i])){
+        p.push(trim(lines[i])); i++;
+      }
+      html.push("<p>" + renderInline(p.join(" ")) + "</p>");
+    }
+    return html.join("\n");
+  }
+
+  /* ---------- Google ke jawab se text nikaalna ---------- */
+  function extractResponseText(data){
+    if(!data || typeof data !== "object") return "";
+    if(typeof data.output_text === "string" && trim(data.output_text)) return data.output_text;
+    if(data.steps && data.steps.length){
+      var parts = [], i, j, step, content;
+      for(i=0;i<data.steps.length;i++){
+        step = data.steps[i];
+        if(step && step.type === "model_output" && step.content){
+          content = step.content;
+          for(j=0;j<content.length;j++){
+            if(content[j] && typeof content[j].text === "string") parts.push(content[j].text);
+          }
+        }
+      }
+      if(parts.length) return parts.join("\n");
+    }
+    if(data.candidates && data.candidates.length){
+      var cand = data.candidates[0], texts = [], k;
+      if(cand && cand.content && cand.content.parts){
+        for(k=0;k<cand.content.parts.length;k++){
+          if(cand.content.parts[k] && typeof cand.content.parts[k].text === "string") texts.push(cand.content.parts[k].text);
+        }
+      }
+      if(texts.length) return texts.join("\n");
+    }
+    return "";
+  }
+
+  function googleErrorMessage(data, rawText){
+    if(data && data.error && data.error.message) return String(data.error.message);
+    if(data && data.message) return String(data.message);
+    if(rawText) return trim(rawText).slice(0, 500);
+    return "";
+  }
+
+  function friendlyError(status, googleMsg){
+    var msg;
+    if(status === 429){
+      msg = "Saare free models ki aaj ki limit khatm ho gayi hai (429) — app ne khud ek-ek karke saare model try kar liye the. Ghabrao mat, paisa bilkul nahi kata hai, billing off hai to kat hi nahi sakta. Limit roz dopahar takreeban 1:30 baje (India time) reset hoti hai, uske baad phir chalega.";
+    } else if(status === 400){
+      msg = "Google ne video/request accept nahi ki (400). Aam wajah: video private ya unlisted hai, link galat hai, ya diya gaya time range video ke bahar hai. Public video ka sahi link daalo, time range check karo, phir try karo.";
+    } else if(status === 401 || status === 403){
+      msg = "Key accept nahi hui (" + status + "). Key sahi se copy hui hai ya nahi check karo (aage-peeche space na ho). Nayi key banayi hai to use kaam karne me 1 minute do. Kabhi-kabhi Google phone verification bhi maangta hai — AI Studio me jaa ke wo poora kar do.";
+    } else if(status === 404){
+      msg = "Ye model is key par nahi mila (404). Upar se koi doosra model chuno (jaise Flash-Lite) aur phir try karo.";
+    } else if(status >= 500){
+      msg = "Google ki taraf se kuchh gadbad hai (" + status + "). Thodi der ruk ke phir try karo — paisa nahi kata hai.";
+    } else if(status){
+      msg = "Kuchh gadbad ho gayi (HTTP " + status + "). Neeche Google ka message padho aur phir try karo.";
+    } else {
+      msg = "Internet se Google tak baat nahi ho payi — kai baar khud dobara try karke bhi nahi hua. Internet check karo (Wi-Fi/data), phir dobara try karo. Paisa nahi kata hai.";
+    }
+    if(googleMsg) msg += "\n\nGoogle ka message: " + googleMsg;
+    return msg;
+  }
+
+  /* ---------- haal-chaal (state) ---------- */
+  var currentNotes = "";
+  var currentTitle = "";
+  var currentLink = "";
+  var currentHistoryId = null;
+  var currentSource = null; // {kind:"youtube",uri} ya {kind:"file",file}
+  var running = false;
+  var timerId = null;
+  var startedAt = 0;
+
+  function setRunning(on, title){
+    running = on;
+    var ids = ["generateBtn","continueBtn","copyBtn","downloadMdBtn","downloadTxtBtn","printBtn","copyPromptBtn","saveKeyBtn","deleteKeyBtn","clearFileBtn"];
+    for(var i=0;i<ids.length;i++){ var el = $(ids[i]); if(el) el.disabled = on; }
+    var box = $("progressBox");
+    if(on){
+      startedAt = Date.now();
+      if(title) $("progressTitle").textContent = title;
+      updateProgress();
+      box.className = "show";
+      if(timerId) clearInterval(timerId);
+      timerId = setInterval(updateProgress, 1000);
+    } else {
+      box.className = "";
+      if(timerId){ clearInterval(timerId); timerId = null; }
+    }
+  }
+  function updateProgress(){
+    var sec = Math.floor((Date.now() - startedAt) / 1000);
+    var mins = Math.floor(sec/60), rest = sec%60;
+    var when = mins > 0 ? (mins + " minute " + rest + " second") : (sec + " second");
+    $("progressText").textContent = when + " ho gaye. 2–10 minute lag sakte hain — background me chal raha hai, dusra kaam kar sakte ho, notification aayega.";
+  }
+
+  function showError(msg){
+    var box = $("errorBox");
+    box.textContent = msg;
+    box.className = "show";
+    box.scrollIntoView({behavior:"smooth", block:"center"});
+  }
+  function clearError(){ var b = $("errorBox"); b.textContent = ""; b.className = ""; }
+  function showToast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.className = "show";
+    setTimeout(function(){ t.className = ""; }, 4500);
+  }
+
+  /* ---------- key ---------- */
+  function refreshKeyStatus(){
+    var saved = storageGet(KEY_STORE);
+    var st = $("keyStatus");
+    if(saved){
+      st.textContent = "✓ Key is phone par saved hai. Agli baar dobara daalni nahi padegi.";
+      st.className = "status-line ok";
+    } else {
+      st.textContent = "Abhi koi key saved nahi hai.";
+      st.className = "status-line";
+    }
+  }
+  function saveKeyFromInput(showMsg){
+    var key = trim($("apiKey").value);
+    if(!key){
+      if(showMsg) showError("Pehle upar wale box me apni free Gemini key paste karo. Key kahan se milegi, uske steps box ke neeche diye hain.");
+      return "";
+    }
+    storageSet(KEY_STORE, key);
+    refreshKeyStatus();
+    if(showMsg) showToast("Key is phone par save ho gayi. Ye kahin aur nahi bheji gayi.");
+    return key;
+  }
+
+  /* ---------- options padhna ---------- */
+  function readOptions(){
+    var startSec = parseTimeToSeconds($("startTime").value);
+    var endSec = parseTimeToSeconds($("endTime").value);
+    return {
+      model: $("modelSelect").value,
+      clarity: $("claritySelect").value,
+      language: $("languageSelect").value,
+      detail: $("detailSelect").value,
+      extra: $("extraInstruction").value,
+      startSec: startSec,
+      endSec: endSec
+    };
+  }
+  function validateTimes(opts){
+    if(opts.startSec !== null && isNaN(opts.startSec)) return "Shuru ka time samajh nahi aaya. mm:ss me likho, jaise 10:30 (10 minute 30 second).";
+    if(opts.endSec !== null && isNaN(opts.endSec)) return "Aakhri time samajh nahi aaya. mm:ss me likho, jaise 25:00.";
+    if(opts.startSec !== null && opts.endSec !== null && opts.endSec <= opts.startSec)
+      return "Aakhri time shuru ke time se aage hona chahiye. Dono time check karke phir try karo.";
+    return "";
+  }
+
+  function sourceMode(){
+    var radios = document.getElementsByName("sourceMode"), i;
+    for(i=0;i<radios.length;i++) if(radios[i].checked) return radios[i].value;
+    return "youtube";
+  }
+  function setSourceMode(mode){
+    var radios = document.getElementsByName("sourceMode"), i;
+    for(i=0;i<radios.length;i++) radios[i].checked = (radios[i].value === mode);
+    $("youtubePanel").style.display = (mode === "youtube") ? "" : "none";
+    $("filePanel").style.display = (mode === "file") ? "" : "none";
+  }
+
+  function selectedFile(){
+    var input = $("videoFile");
+    return (input.files && input.files.length) ? input.files[0] : null;
+  }
+
+  function getSourceFromUi(){
+    // {source} ya {error}
+    if(sourceMode() === "file"){
+      var f = selectedFile();
+      if(!f) return { error: "Pehle phone se ek video file chuno, ya upar se YouTube link wala option chuno." };
+      if(f.size > MAX_FILE_BYTES){
+        return { error: "Ye file 18 MB se badi hai (" + (f.size/1024/1024).toFixed(1) + " MB), isliye nahi chalegi. Badi video ke liye use YouTube par daal ke link wala tareeka use karo, ya video ka chhota hissa kaat ke bhejo." };
+      }
+      return { source: { kind: "file", file: f } };
+    }
+    var raw = trim($("videoUrl").value);
+    if(!raw) return { error: "Pehle YouTube video ka link daalo, ya phone se video file wala option chuno." };
+    var uri = normalizeYouTubeUrl(raw);
+    if(!uri) return { error: "Ye YouTube link samajh nahi aaya. Video khol ke Share → Copy link karke wahi link yahan paste karo. Dhyaan do: sirf public video chalegi, private/unlisted nahi." };
+    return { source: { kind: "youtube", uri: uri } };
+  }
+
+  function readFileBase64(file){
+    return new Promise(function(resolve, reject){
+      var reader = new FileReader();
+      reader.onload = function(){
+        var result = String(reader.result || "");
+        var comma = result.indexOf(",");
+        resolve(comma >= 0 ? result.slice(comma + 1) : result);
+      };
+      reader.onerror = function(){ reject(new Error("file-read")); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function buildVideoPart(source, opts, includeOptional, fileData){
+    var part;
+    if(source.kind === "youtube"){
+      part = { type: "video", uri: source.uri };
+    } else {
+      part = { type: "video", data: fileData, mime_type: source.file.type || "video/mp4" };
+    }
+    if(includeOptional){
+      var processing = { type: "static" };
+      if(opts.startSec != null) processing.start_offset = Math.floor(opts.startSec) + "s";
+      if(opts.endSec != null) processing.end_offset = Math.floor(opts.endSec) + "s";
+      part.processing = processing;
+      part.media_resolution = opts.clarity;
+    }
+    return part;
+  }
+
+  /* ---------- Google ko call ---------- */
+  var FALLBACK_MODELS = ["gemini-helium","gemini-3.5-flash-lite","gemini-3.1-flash-lite",
+    "gemini-3.8-flash","gemini-4-hydrogen","gemini-3.6-flash"];
+  function sleepMs(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function setProgressNote(msg){
+    var el = $("progressText");
+    if(el) el.textContent = msg;
+  }
+
+  function callGemini(source, opts, promptText){
+    var key = trim($("apiKey").value) || trim(storageGet(KEY_STORE) || "");
+    var fileDataPromise = (source.kind === "file") ? readFileBase64(source.file) : Promise.resolve(null);
+    // App ke andar background service khud model badalti hai; website par yehi
+    // kaam page khud karega, taaki limit/overload par rukna na pade.
+    var inApp = !!(window.AndroidBridge && window.AndroidBridge.startJob);
+    var wakeLock = null;
+    if(!inApp && navigator.wakeLock){
+      navigator.wakeLock.request("screen").then(function(w){ wakeLock = w; }).catch(function(){});
+    }
+
+    return fileDataPromise.then(function(fileData){
+      function attempt(model, includeOptional){
+        var body = {
+          model: model,
+          input: [
+            buildVideoPart(source, opts, includeOptional, fileData),
+            { type: "text", text: promptText }
+          ],
+          generation_config: {
+            max_output_tokens: (opts.detail === "normal") ? 32768 : 65536
+          }
+        };
+        return fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": key
+          },
+          body: JSON.stringify(body)
+        }).then(function(res){
+          return res.text().then(function(text){
+            var data = null;
+            try { data = JSON.parse(text); } catch(e){ data = null; }
+            return { ok: res.ok, status: res.status, data: data, raw: text };
+          });
+        });
+      }
+
+      var models = [opts.model];
+      if(!inApp){
+        FALLBACK_MODELS.forEach(function(m){ if(models.indexOf(m) === -1) models.push(m); });
+      }
+
+      function tryModel(idx, includeOptional, serverRetries, rateWaits, netRetries){
+        var model = models[idx];
+        return attempt(model, includeOptional).then(function(r){
+          if(r.ok) return r;
+          var msg = googleErrorMessage(r.data, r.raw);
+          // Optional fields kuch models par 400/500 karte hain: hata ke wahi model
+          if((r.status === 400 || r.status >= 500) && includeOptional){
+            return tryModel(idx, false, serverRetries, rateWaits, netRetries);
+          }
+          // Per-minute limit: 1 minute ruk ke wahi model ek baar
+          if(r.status === 429 && !/per day|daily/i.test(msg) && rateWaits < 1 && !inApp){
+            setProgressNote("Free limit lagi hai — 1 minute ruk ke khud dobara try karunga. Paisa nahi kata hai. Tab khula rakho.");
+            return sleepMs(65000).then(function(){
+              return tryModel(idx, includeOptional, serverRetries, rateWaits + 1, netRetries);
+            });
+          }
+          // Google overloaded (5xx): ek baar ruk ke wahi model
+          if(r.status >= 500 && serverRetries < 1 && !inApp){
+            setProgressNote("Google ki taraf se gadbad hai (" + r.status + ") — ruk ke dobara try kar raha hu… Tab khula rakho.");
+            return sleepMs(15000).then(function(){
+              return tryModel(idx, includeOptional, serverRetries + 1, rateWaits, netRetries);
+            });
+          }
+          // Limit khatm / model na mile / overloaded: khud agla free model
+          if((r.status === 429 || r.status === 404 || r.status >= 500) && idx + 1 < models.length){
+            setProgressNote(model + " abhi nahi chal raha (" + r.status + ") — khud " +
+              models[idx + 1] + " model se notes bana raha hu. Paisa nahi lagega. Tab khula rakho.");
+            return tryModel(idx + 1, true, 0, 0, 0);
+          }
+          throw { friendly: friendlyError(r.status, msg) };
+        }, function(netErr){
+          if(netRetries < 3 && !inApp){
+            setProgressNote("Internet atka hai — dobara try kar raha hu (" + (netRetries + 1) + "/3)… Tab khula rakho.");
+            return sleepMs(15000 * (netRetries + 1)).then(function(){
+              return tryModel(idx, includeOptional, serverRetries, rateWaits, netRetries + 1);
+            });
+          }
+          throw netErr;
+        });
+      }
+
+      return tryModel(0, true, 0, 0, 0);
+    }).then(function(result){
+      if(wakeLock) wakeLock.release().catch(function(){});
+      var text = extractResponseText(result.data);
+      if(!trim(text)){
+        throw { friendly: "Google ne khaali jawab bheja — notes nahi bane. Video ka chhota hissa (20–30 minute) chun ke, ya doosra model chun ke phir try karo. Paisa nahi kata hai." };
+      }
+      if(!inApp && window.Notification && Notification.permission === "granted"){
+        try { new Notification("Notes tayyar hain ✓", { body: "Video Notes Q&A tab par notes milenge." }); } catch(e){}
+      }
+      return text;
+    }).catch(function(err){
+      if(wakeLock) wakeLock.release().catch(function(){});
+      if(err && err.friendly) throw err;
+      if(err && err.message === "file-read"){
+        throw { friendly: "Phone se video file padhi nahi gayi. File dobara chuno, ya YouTube link wala tareeka use karo." };
+      }
+      throw { friendly: friendlyError(0, "") };
+    });
+  }
+
+  /* ---------- notes dikhana / save karna ---------- */
+  function extractTitle(notes){
+    var lines = String(notes).split("\n"), i, m;
+    for(i=0;i<lines.length;i++){
+      m = trim(lines[i]).match(/^#\s+(.*)$/);
+      if(m) return trim(m[1].replace(/\*\*/g,"")).slice(0, 120);
+    }
+    for(i=0;i<lines.length;i++){
+      if(trim(lines[i])) return trim(lines[i].replace(/[#*]/g,"")).slice(0, 120);
+    }
+    return "Video notes";
+  }
+
+  function loadHistory(){
+    try {
+      var raw = storageGet(HISTORY_STORE);
+      var arr = raw ? JSON.parse(raw) : [];
+      return (arr && arr.length !== undefined) ? arr : [];
+    } catch(e){ return []; }
+  }
+  function saveHistory(arr){
+    storageSet(HISTORY_STORE, JSON.stringify(arr.slice(0, 10)));
+  }
+
+  function persistCurrentNotes(){
+    var history = loadHistory(), i, found = -1;
+    for(i=0;i<history.length;i++) if(history[i].id === currentHistoryId) found = i;
+    var entry = {
+      id: currentHistoryId || ("n" + Date.now()),
+      title: currentTitle,
+      date: new Date().toISOString(),
+      link: currentLink,
+      notes: currentNotes
+    };
+    currentHistoryId = entry.id;
+    if(found >= 0) history.splice(found, 1);
+    history.unshift(entry);
+    saveHistory(history);
+    renderHistory();
+  }
+
+  function renderHistory(){
+    var list = $("historyList");
+    list.innerHTML = "";
+    var history = loadHistory();
+    if(!history.length){
+      var p = document.createElement("p");
+      p.className = "empty-note";
+      p.textContent = "Abhi koi saved notes nahi hain. Pehle notes banao — wo yahin is phone par save ho jayenge (aakhri 10).";
+      list.appendChild(p);
+      return;
+    }
+    history.forEach(function(entry){
+      var div = document.createElement("div");
+      div.className = "history-item";
+      var title = document.createElement("p");
+      title.className = "h-title";
+      title.textContent = entry.title || "Video notes";
+      var meta = document.createElement("p");
+      meta.className = "h-meta";
+      var when = "";
+      try { when = new Date(entry.date).toLocaleString("en-IN"); } catch(e){ when = entry.date || ""; }
+      meta.textContent = when + (entry.link ? "  •  " + entry.link : "  •  phone wali file");
+      var row = document.createElement("div");
+      row.className = "row";
+      var openBtn = document.createElement("button");
+      openBtn.type = "button"; openBtn.className = "btn-small"; openBtn.textContent = "Kholo";
+      openBtn.addEventListener("click", function(){ openHistoryEntry(entry.id); });
+      var delBtn = document.createElement("button");
+      delBtn.type = "button"; delBtn.className = "btn-small btn-danger"; delBtn.textContent = "Mitao";
+      delBtn.addEventListener("click", function(){
+        var h = loadHistory().filter(function(e){ return e.id !== entry.id; });
+        saveHistory(h);
+        if(currentHistoryId === entry.id) currentHistoryId = null;
+        renderHistory();
+        showToast("Saved notes mita diye.");
+      });
+      row.appendChild(openBtn); row.appendChild(delBtn);
+      div.appendChild(title); div.appendChild(meta); div.appendChild(row);
+      list.appendChild(div);
+    });
+  }
+
+  function showNotes(){
+    $("notesContent").innerHTML = renderMarkdown(currentNotes);
+    $("notesSection").className = "card show";
+  }
+
+  function openHistoryEntry(id){
+    var history = loadHistory(), entry = null, i;
+    for(i=0;i<history.length;i++) if(history[i].id === id) entry = history[i];
+    if(!entry) return;
+    currentNotes = entry.notes || "";
+    currentTitle = entry.title || "Video notes";
+    currentLink = entry.link || "";
+    currentHistoryId = entry.id;
+    if(currentLink){
+      $("videoUrl").value = currentLink;
+      setSourceMode("youtube");
+      currentSource = { kind: "youtube", uri: currentLink };
+    } else {
+      currentSource = null;
+    }
+    clearError();
+    showNotes();
+    $("notesSection").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  /* ---------- copy / download / print ---------- */
+  function copyText(text, doneMsg){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      if(ok) showToast(doneMsg);
+      else showError("Copy nahi ho paya. Notes ko ungli se select karke copy kar lo, ya .md download kar lo.");
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ showToast(doneMsg); }, fallback);
+    } else fallback();
+  }
+
+  function downloadFile(filename, text, mime){
+    try {
+      var blob = new Blob([text], { type: mime + ";charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+      showToast("Download shuru ho gaya: " + filename);
+    } catch(e){
+      showError("Download nahi ho paya. Copy wala button use karke notes kahin paste karke save kar lo.");
+    }
+  }
+  function safeFilename(title){
+    var s = trim(title || "video-notes").replace(/[\\/:*?"<>|]/g,"").replace(/\s+/g,"-");
+    return (s.slice(0, 60) || "video-notes");
+  }
+
+  /* ---------- notes banana ---------- */
+  function ensureKey(){
+    var key = trim($("apiKey").value) || trim(storageGet(KEY_STORE) || "");
+    if(!key){
+      showError("Pehle step 1 me apni free Gemini key daalo — bina key ke Google video nahi dekhega. Key nahi banana to page ke neeche \"Key nahi banana?\" wala free tareeka bhi diya hai.");
+      $("keyCard").scrollIntoView({behavior:"smooth", block:"start"});
+      return false;
+    }
+    saveKeyFromInput(false);
+    return true;
+  }
+
+  function generate(){
+    if(running) return;
+    if(window.Notification && Notification.permission === "default" &&
+       !(window.AndroidBridge && window.AndroidBridge.startJob)){
+      try { Notification.requestPermission(); } catch(e){}
+    }
+    clearError();
+    if(!ensureKey()) return;
+    var opts = readOptions();
+    var timeErr = validateTimes(opts);
+    if(timeErr){ showError(timeErr); return; }
+    var got = getSourceFromUi();
+    if(got.error){ showError(got.error); return; }
+    var source = got.source;
+    var link = (source.kind === "youtube") ? source.uri : "";
+    var promptOpts = {
+      language: opts.language, extra: opts.extra, link: link,
+      startSec: opts.startSec, endSec: opts.endSec
+    };
+    var prompt = buildPrompt(promptOpts);
+
+    setRunning(true, "Google video dekh raha hai…");
+    callGemini(source, opts, prompt).then(function(text){
+      currentNotes = trim(text);
+      currentTitle = extractTitle(currentNotes);
+      currentLink = link;
+      currentHistoryId = null;
+      currentSource = source;
+      showNotes();
+      persistCurrentNotes();
+      setRunning(false);
+      showToast("Notes tayyar hain aur is phone par save bhi ho gaye. Timestamps se video me check kar sakte ho.");
+      $("notesSection").scrollIntoView({behavior:"smooth", block:"start"});
+    }).catch(function(err){
+      setRunning(false);
+      showError(err && err.friendly ? err.friendly : friendlyError(0, ""));
+    });
+  }
+
+  function continueNotes(){
+    if(running) return;
+    clearError();
+    if(!currentNotes){ showError("Pehle notes banao, phir unhe aage badha sakte ho."); return; }
+    if(!ensureKey()) return;
+    var opts = readOptions();
+    var timeErr = validateTimes(opts);
+    if(timeErr){ showError(timeErr); return; }
+    var source = currentSource;
+    if(!source){
+      var got = getSourceFromUi();
+      if(got.error){
+        showError("Notes aage badhane ke liye wahi video phir chahiye. " + got.error);
+        return;
+      }
+      source = got.source;
+    }
+    var link = (source.kind === "youtube") ? source.uri : currentLink;
+    var prompt = buildContinuePrompt({
+      language: opts.language, extra: opts.extra, link: link,
+      startSec: opts.startSec, endSec: opts.endSec
+    }, currentNotes);
+
+    setRunning(true, "Notes aage badhaye ja rahe hain…");
+    callGemini(source, opts, prompt).then(function(text){
+      currentNotes = currentNotes + "\n\n" + trim(text);
+      currentTitle = extractTitle(currentNotes);
+      if(link) currentLink = link;
+      currentSource = source;
+      showNotes();
+      persistCurrentNotes();
+      setRunning(false);
+      showToast("Notes aage badha diye gaye aur save bhi ho gaye.");
+      $("notesSection").scrollIntoView({behavior:"smooth", block:"start"});
+    }).catch(function(err){
+      setRunning(false);
+      showError(err && err.friendly ? err.friendly : friendlyError(0, ""));
+    });
+  }
+
+  /* ---------- self-check (?test=1) ---------- */
+  function runSelfTests(){
+    var results = [];
+    function check(name, ok){ results.push({ name: name, ok: !!ok }); }
+
+    check("youtu.be link sahi watch link banta hai",
+      normalizeYouTubeUrl("https://youtu.be/dQw4w9WgXcQ?t=42") === "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+    check("shorts link sahi watch link banta hai",
+      normalizeYouTubeUrl("https://www.youtube.com/shorts/abcDEF123_-") === "https://www.youtube.com/watch?v=abcDEF123_-");
+    check("watch link ke extra params hat jaate hain",
+      normalizeYouTubeUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PL123") === "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+    check("galat link reject hota hai", normalizeYouTubeUrl("https://example.com/video") === null);
+    check("time 10:30 = 630 second", parseTimeToSeconds("10:30") === 630);
+    check("time 1:02:03 = 3723 second", parseTimeToSeconds("1:02:03") === 3723);
+    check("khaali time = null", parseTimeToSeconds("") === null);
+    check("galat time pakda jaata hai", isNaN(parseTimeToSeconds("10:99")));
+    var rendered = renderMarkdown("<script>evil()<\/script> aur **bold** baat");
+    check("renderer HTML escape karta hai (script nahi chalta)",
+      rendered.indexOf("<script>") === -1 && rendered.indexOf("&lt;script&gt;") !== -1);
+    check("renderer bold banata hai", rendered.indexOf("<strong>bold</strong>") !== -1);
+    var tableHtml = renderMarkdown("| Formula | Kab |\n|---|---|\n| x² | hamesha |");
+    check("renderer table banata hai", tableHtml.indexOf("<table>") !== -1 && tableHtml.indexOf("x²") !== -1);
+    var prompt = buildPrompt({ language: "hinglish", link: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", startSec: 630, endSec: 1500, extra: "" });
+    check("prompt me Question–Answer (Q&A) section hai", prompt.indexOf("Question–Answer") !== -1 && prompt.indexOf("Q&A") !== -1);
+    check("prompt me [board par likha] wala rule hai", prompt.indexOf("[board par likha]") !== -1);
+    check("prompt me time range aata hai", prompt.indexOf("10:30") !== -1 && prompt.indexOf("25:00") !== -1);
+    check("jawab: output_text padha jaata hai",
+      extractResponseText({ output_text: "hello notes" }) === "hello notes");
+    check("jawab: steps/model_output padha jaata hai",
+      extractResponseText({ steps: [{ type: "model_output", content: [{ text: "part1 " }, { text: "part2" }] }] }) === "part1 \npart2");
+    check("jawab: candidates padha jaata hai",
+      extractResponseText({ candidates: [{ content: { parts: [{ text: "cand text" }] } }] }) === "cand text");
+
+    var list = $("testList"), passed = 0;
+    results.forEach(function(r){
+      if(r.ok) passed++;
+      var li = document.createElement("li");
+      var badge = document.createElement("span");
+      badge.className = r.ok ? "pass" : "fail";
+      badge.textContent = r.ok ? "PASS" : "FAIL";
+      li.appendChild(badge);
+      li.appendChild(document.createTextNode(" — " + r.name));
+      list.appendChild(li);
+    });
+    $("testSummary").textContent = passed + " / " + results.length + " test PASS" + (passed === results.length ? " — sab theek hai." : " — kuchh test FAIL hue hain.");
+    $("testSection").className = "show";
+  }
+
+  /* ---------- page shuru ---------- */
+  function init(){
+    var savedKey = storageGet(KEY_STORE);
+    if(savedKey) $("apiKey").value = savedKey;
+    refreshKeyStatus();
+    renderHistory();
+    setSourceMode("youtube");
+
+    var radios = document.getElementsByName("sourceMode"), i;
+    for(i=0;i<radios.length;i++){
+      radios[i].addEventListener("change", function(){ setSourceMode(sourceMode()); });
+    }
+
+    $("toggleKeyBtn").addEventListener("click", function(){
+      var input = $("apiKey");
+      if(input.type === "password"){ input.type = "text"; this.textContent = "Chhupao"; }
+      else { input.type = "password"; this.textContent = "Dikhao"; }
+    });
+    $("saveKeyBtn").addEventListener("click", function(){ clearError(); saveKeyFromInput(true); });
+    $("deleteKeyBtn").addEventListener("click", function(){
+      $("apiKey").value = "";
+      storageRemove(KEY_STORE);
+      refreshKeyStatus();
+      showToast("Key is phone se mita di gayi.");
+    });
+    $("apiKey").addEventListener("change", function(){
+      if(trim(this.value)) saveKeyFromInput(false);
+    });
+
+    $("videoFile").addEventListener("change", function(){
+      var f = selectedFile(), info = $("fileInfo");
+      if(!f){
+        info.textContent = "18 MB se badi file nahi chalegi — badi video ke liye use YouTube par daal ke link wala tareeka use karo.";
+        return;
+      }
+      var mb = (f.size/1024/1024).toFixed(1);
+      if(f.size > MAX_FILE_BYTES){
+        info.textContent = "⚠ " + f.name + " (" + mb + " MB) — ye 18 MB se badi hai, nahi chalegi. YouTube link wala tareeka use karo ya chhota hissa kaat ke bhejo.";
+      } else {
+        info.textContent = "Chuni gayi file: " + f.name + " (" + mb + " MB) — theek hai, chalegi.";
+      }
+    });
+    $("clearFileBtn").addEventListener("click", function(){
+      $("videoFile").value = "";
+      $("fileInfo").textContent = "18 MB se badi file nahi chalegi — badi video ke liye use YouTube par daal ke link wala tareeka use karo.";
+    });
+
+    $("generateBtn").addEventListener("click", generate);
+    $("continueBtn").addEventListener("click", continueNotes);
+    $("copyBtn").addEventListener("click", function(){
+      if(currentNotes) copyText(currentNotes, "Notes copy ho gaye — jahan chaho paste kar do.");
+    });
+    $("downloadMdBtn").addEventListener("click", function(){
+      if(currentNotes) downloadFile(safeFilename(currentTitle) + ".md", currentNotes, "text/markdown");
+    });
+    $("downloadTxtBtn").addEventListener("click", function(){
+      if(currentNotes) downloadFile(safeFilename(currentTitle) + ".txt", currentNotes, "text/plain");
+    });
+    $("printBtn").addEventListener("click", function(){
+      if(!currentNotes) return;
+      showToast("Print screen khul rahi hai — wahan se PDF save kar sakte ho. Na khule to browser ke menu se Print chuno.");
+      setTimeout(function(){ window.print(); }, 350);
+    });
+    $("copyPromptBtn").addEventListener("click", function(){
+      var opts = readOptions();
+      var link = normalizeYouTubeUrl($("videoUrl").value) || "";
+      var prompt = buildPrompt({
+        language: opts.language, extra: opts.extra, link: link,
+        startSec: (opts.startSec !== null && !isNaN(opts.startSec)) ? opts.startSec : null,
+        endSec: (opts.endSec !== null && !isNaN(opts.endSec)) ? opts.endSec : null
+      });
+      copyText(prompt, "Poora prompt copy ho gaya — ab aistudio.google.com par video/link ke saath paste kar do.");
+    });
+
+    var inAppNow = !!(window.AndroidBridge && window.AndroidBridge.startJob);
+    if(!inAppNow){
+      var hint = $("runHint");
+      if(hint) hint.innerHTML = "Notes banne me <strong>2–10 minute</strong> lag sakte hain. " +
+        "Ye <strong>tab khula rakho</strong> aur screen band mat karo — screen ko jaagta rakhne ki koshish page khud karega. " +
+        "Tayyar hone par notification aayega. Ek model ki free limit khatm ho ya Google overloaded ho to page <strong>khud dusra free model</strong> try karega.";
+    }
+    if(window.location.search.indexOf("test=1") !== -1) runSelfTests();
+  }
+
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+</body>
+</html>
