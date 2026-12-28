@@ -203,10 +203,21 @@
 
   <!-- STEP 1 : KEY -->
   <section class="card" id="keyCard">
-    <div class="step-head"><span class="step-num">1</span><h2>Apni free Gemini key daalo</h2></div>
+    <div class="step-head"><span class="step-num">1</span><h2 id="providerHeading">Apni API key daalo</h2></div>
     <p class="hint">Key sirf <strong>isi phone/browser me</strong> save hoti hai aur seedha Google ko jaati hai — beech me koi aur server nahi hai. <strong>Key chat me kabhi mat bhejna</strong>, kisi ko bhi nahi.</p>
 
-    <label class="field" for="apiKey">Gemini API key</label>
+    <label class="field" for="providerSelect">Kaunsi API key use karoge?</label>
+    <select id="providerSelect">
+      <option value="gemini" selected>Google Gemini — free, YouTube link seedha chalta hai (best)</option>
+      <option value="openrouter">OpenRouter — ek key, bahut saare model (kuchh free)</option>
+      <option value="custom">Dusri OpenAI-compatible API — apna base URL daalo</option>
+    </select>
+    <p class="hint" id="providerHint"></p>
+    <div id="baseUrlRow" style="display:none">
+      <label class="field" for="baseUrl">API base URL</label>
+      <input type="url" id="baseUrl" placeholder="jaise https://api.example.com/v1" autocomplete="off" autocapitalize="off" spellcheck="false" />
+    </div>
+    <label class="field" for="apiKey" id="apiKeyLabel">Gemini API key</label>
     <div class="key-row">
       <input type="password" id="apiKey" placeholder="Yahan apni key paste karo" autocomplete="off" autocapitalize="off" spellcheck="false" />
       <button type="button" id="toggleKeyBtn" class="btn-small">Dikhao</button>
@@ -274,13 +285,17 @@
 
     <div class="grid2">
       <div>
-        <label class="field" for="modelSelect">Model (sab free tier par hain)</label>
+        <label class="field" for="modelSelect" id="modelLabel">Model</label>
         <select id="modelSelect">
           <option value="gemini-helium" selected>Gemini Helium — naya / best</option>
           <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
           <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
           <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite — zyada daily limit, halka</option>
         </select>
+        <div class="row" style="margin-top:8px">
+          <button type="button" id="loadModelsBtn" class="btn-small" style="display:none">Is key ke model lao</button>
+        </div>
+        <p class="status-line" id="modelStatus" aria-live="polite"></p>
       </div>
       <div>
         <label class="field" for="claritySelect">Board ki safaai</label>
@@ -390,6 +405,32 @@
   function trim(s){ return (s == null ? "" : String(s)).replace(/^\s+|\s+$/g,""); }
 
   var KEY_STORE = "videoNotesGeminiKey";
+  var PROVIDER_STORE = "videoNotesProvider";
+  var BASEURL_STORE = "videoNotesBaseUrl";
+  var GEMINI_MODELS = [
+    ["gemini-helium", "Gemini Helium — naya / best (free)"],
+    ["gemini-3.8-flash", "Gemini 3.8 Flash (free)"],
+    ["gemini-4-hydrogen", "Gemini 4 Hydrogen (free)"],
+    ["gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite — zyada daily limit (free)"]
+  ];
+  var loadedModels = []; // {id, name, free, video}
+  function currentProvider(){
+    var el = $("providerSelect");
+    return el ? el.value : "gemini";
+  }
+  function keyStoreFor(provider){
+    return provider === "gemini" ? KEY_STORE : "videoNotesKey_" + provider;
+  }
+  function providerBase(){
+    var p = currentProvider();
+    if(p === "openrouter") return "https://openrouter.ai/api/v1";
+    var b = trim($("baseUrl").value || storageGet(BASEURL_STORE) || "");
+    return b.replace(/\/+$/, "");
+  }
+  function providerName(){
+    var p = currentProvider();
+    return p === "gemini" ? "Gemini" : (p === "openrouter" ? "OpenRouter" : "tumhari API");
+  }
   var HISTORY_STORE = "videoNotesHistoryV1";
   var MAX_FILE_BYTES = 18 * 1024 * 1024;
 
@@ -803,7 +844,7 @@
 
   /* ---------- key ---------- */
   function refreshKeyStatus(){
-    var saved = storageGet(KEY_STORE);
+    var saved = storageGet(keyStoreFor(currentProvider()));
     var st = $("keyStatus");
     if(saved){
       st.textContent = "✓ Key is phone par saved hai. Agli baar dobara daalni nahi padegi.";
@@ -830,6 +871,7 @@
     var startSec = parseTimeToSeconds($("startTime").value);
     var endSec = parseTimeToSeconds($("endTime").value);
     return {
+      provider: currentProvider(),
       model: $("modelSelect").value,
       clarity: $("claritySelect").value,
       language: $("languageSelect").value,
@@ -1026,6 +1068,227 @@
     });
   }
 
+
+  /* ---------- dusri API (OpenRouter / OpenAI-compatible) ---------- */
+  function setModelOptions(list, placeholder){
+    var sel = $("modelSelect");
+    sel.innerHTML = "";
+    if(placeholder){
+      var o = document.createElement("option");
+      o.value = ""; o.textContent = placeholder;
+      sel.appendChild(o);
+    }
+    list.forEach(function(m){
+      var o = document.createElement("option");
+      o.value = m.id;
+      o.textContent = m.name + (m.free ? " — FREE" : "");
+      sel.appendChild(o);
+    });
+  }
+
+  function setProviderUI(){
+    var p = currentProvider();
+    storageSet(PROVIDER_STORE, p);
+    $("baseUrlRow").style.display = (p === "custom") ? "" : "none";
+    $("loadModelsBtn").style.display = (p === "gemini") ? "none" : "";
+    $("apiKey").value = "";
+    loadedModels = [];
+    var hint = $("providerHint"), label = $("apiKeyLabel"), mlabel = $("modelLabel");
+    if(p === "gemini"){
+      label.textContent = "Gemini API key";
+      mlabel.textContent = "Model (sab free tier par hain)";
+      hint.innerHTML = "Sabse best tareeka: <strong>free key, card nahi, YouTube link seedha chalta hai</strong> aur model awaaz + board dono dekhta hai.";
+      setModelOptions(GEMINI_MODELS.map(function(m){ return {id:m[0], name:m[1], free:true, video:true}; }));
+      $("modelStatus").textContent = "";
+    } else if(p === "openrouter"){
+      label.textContent = "OpenRouter API key";
+      mlabel.textContent = "Model (video dekhne wale)";
+      hint.innerHTML = "Key daal ke <strong>“Is key ke model lao”</strong> dabao — video dekhne wale model khud aa jayenge, <strong>FREE wale sabse upar</strong>. " +
+        "Dhyaan do: jinke naam ke aage FREE nahi hai, unse <strong>OpenRouter balance katega</strong>. YouTube link sirf <strong>google/ wale Gemini models</strong> par chalta hai; dusre models ke liye phone se video file do.";
+      setModelOptions([], "Pehle key daal ke “Is key ke model lao” dabao");
+      $("modelStatus").textContent = "";
+    } else {
+      label.textContent = "API key";
+      mlabel.textContent = "Model";
+      hint.innerHTML = "Apni service ka <strong>base URL</strong> (jaise https://api.example.com/v1) aur key daal ke <strong>“Is key ke model lao”</strong> dabao. " +
+        "Sirf wahi model chuno jo <strong>video dekh sakta hai</strong> (Qwen / Seed / Kimi / Gemini type). OpenAI aur Claude video nahi dekhte — unse notes galat ban sakte hain. " +
+        "Is service par paisa lagega ya nahi, ye usi service ke hisaab se hoga — pehle wahan check kar lo.";
+      setModelOptions([], "Pehle base URL + key daal ke “Is key ke model lao” dabao");
+      $("modelStatus").textContent = "";
+    }
+    refreshKeyStatus();
+  }
+
+  function loadModels(){
+    var p = currentProvider();
+    var base = providerBase();
+    var key = trim($("apiKey").value) || trim(storageGet(keyStoreFor(p)) || "");
+    var st = $("modelStatus");
+    if(p === "custom" && !base){
+      st.textContent = "Pehle base URL daalo.";
+      return;
+    }
+    if(p === "custom") storageSet(BASEURL_STORE, base);
+    if(key) saveKeyFromInput(false);
+    st.textContent = "Model la raha hu…";
+    var headers = {};
+    if(key) headers["Authorization"] = "Bearer " + key;
+    fetch(base + "/models", { headers: headers }).then(function(res){
+      return res.text().then(function(text){
+        var data = null;
+        try { data = JSON.parse(text); } catch(e){}
+        if(!res.ok || !data || !data.data){
+          throw { msg: "Model nahi aaye (HTTP " + res.status + "). Key aur base URL check karo. " +
+            ((data && data.error && data.error.message) ? data.error.message : "") };
+        }
+        var all = data.data.map(function(m){
+          var mods = (m.architecture && m.architecture.input_modalities) || [];
+          var pricing = m.pricing || {};
+          var free = /:free$/.test(m.id) ||
+            (String(pricing.prompt) === "0" && String(pricing.completion) === "0");
+          return { id: m.id, name: m.name || m.id, free: free, video: mods.indexOf("video") !== -1 };
+        });
+        var list = (p === "openrouter") ? all.filter(function(m){ return m.video; }) : all;
+        list.sort(function(a, b){
+          if(a.free !== b.free) return a.free ? -1 : 1;
+          if(a.video !== b.video) return a.video ? -1 : 1;
+          return a.name.localeCompare(b.name);
+        });
+        loadedModels = list;
+        if(!list.length){
+          setModelOptions([], "Is key par video dekhne wala koi model nahi mila");
+          st.textContent = "Is key par video dekhne wala model nahi mila. Gemini free key wala tareeka sabse pakka hai.";
+          return;
+        }
+        setModelOptions(list);
+        var freeCount = list.filter(function(m){ return m.free; }).length;
+        st.textContent = list.length + " model mil gaye" +
+          (freeCount ? " (" + freeCount + " FREE)" : " — inme FREE koi nahi hai, paisa lag sakta hai") +
+          ". Pehla model chun liya hai, chaaho to badal lo.";
+      });
+    }).catch(function(err){
+      st.textContent = (err && err.msg) ? err.msg :
+        "Model laane me internet ki gadbad hui. Internet check karke phir dabao.";
+    });
+  }
+
+  function compatFriendlyError(status, msg){
+    var out;
+    if(status === 429) out = providerName() + " ki limit khatm ho gayi hai (429). Thodi der baad try karo, ya dusra FREE model chuno.";
+    else if(status === 401 || status === 403) out = "Key accept nahi hui (" + status + "). Key sahi se copy hui hai ya nahi check karo.";
+    else if(status === 402) out = "Balance khatm hai (402) — ye model paid hai. FREE likha wala model chuno, paisa nahi lagega.";
+    else if(status === 404) out = "Ye model is key par nahi mila (404). “Is key ke model lao” dabaa ke dusra model chuno.";
+    else if(status >= 500) out = providerName() + " ki taraf se gadbad hai (" + status + "). App ne dusre model bhi try kiye the.";
+    else if(status) out = "Kuchh gadbad ho gayi (HTTP " + status + "). Neeche asli message padho.";
+    else out = "Internet se " + providerName() + " tak baat nahi ho payi. Internet check karke phir try karo.";
+    if(msg) out += "\n\nAsli message: " + msg;
+    return out;
+  }
+
+  function callOpenAICompat(source, opts, promptText){
+    var p = currentProvider();
+    var base = providerBase();
+    var key = trim($("apiKey").value) || trim(storageGet(keyStoreFor(p)) || "");
+    if(p === "custom" && !base){
+      return Promise.reject({ friendly: "Pehle step 1 me API base URL daalo." });
+    }
+    if(!opts.model){
+      return Promise.reject({ friendly: "Pehle “Is key ke model lao” dabaa ke ek model chuno." });
+    }
+    if(p === "openrouter" && source.kind === "youtube" && !/gemini/i.test(opts.model)){
+      return Promise.reject({ friendly: "YouTube link OpenRouter par sirf google/ wale Gemini models lete hain — " +
+        opts.model + " YouTube link nahi dekhega. Ya to google/ wala model chuno, ya is model ke liye phone se video file do." });
+    }
+    var fileDataPromise = (source.kind === "file") ? readFileBase64(source.file) : Promise.resolve(null);
+    var wakeLock = null;
+    if(navigator.wakeLock){
+      navigator.wakeLock.request("screen").then(function(w){ wakeLock = w; }).catch(function(){});
+    }
+    return fileDataPromise.then(function(fileData){
+      var videoUrl = (source.kind === "youtube")
+        ? source.uri
+        : "data:" + (source.file.type || "video/mp4") + ";base64," + fileData;
+      var candidates = [opts.model];
+      loadedModels.forEach(function(m){
+        if(m.free && candidates.indexOf(m.id) === -1) candidates.push(m.id);
+      });
+      if(source.kind === "youtube"){
+        // YouTube link sirf Gemini models lete hain
+        candidates = candidates.filter(function(id, i){
+          return i === 0 || /gemini/i.test(id);
+        });
+      }
+      candidates = candidates.slice(0, 6);
+
+      function attempt(idx, netRetries){
+        var model = candidates[idx];
+        var body = {
+          model: model,
+          messages: [{ role: "user", content: [
+            { type: "video_url", video_url: { url: videoUrl } },
+            { type: "text", text: promptText }
+          ]}],
+          max_tokens: (opts.detail === "normal") ? 16384 : 32768
+        };
+        var headers = { "Content-Type": "application/json", "Authorization": "Bearer " + key };
+        if(p === "openrouter"){
+          headers["HTTP-Referer"] = location.origin;
+          headers["X-Title"] = "Video Notes Q&A";
+        }
+        return fetch(base + "/chat/completions", {
+          method: "POST", headers: headers, body: JSON.stringify(body)
+        }).then(function(res){
+          return res.text().then(function(text){
+            var data = null;
+            try { data = JSON.parse(text); } catch(e){}
+            if(res.ok && data && data.choices && data.choices[0]){
+              var content = data.choices[0].message && data.choices[0].message.content;
+              if(typeof content === "string" && trim(content)) return content;
+              if(content && content.length){
+                var joined = content.map(function(c){ return c.text || ""; }).join("");
+                if(trim(joined)) return joined;
+              }
+              throw { friendly: "Model ne khaali jawab bheja — notes nahi bane. Dusra model chun ke try karo." };
+            }
+            var msg = (data && data.error && (data.error.message || data.error)) || "";
+            if((res.status === 429 || res.status === 404 || res.status >= 500) &&
+               idx + 1 < candidates.length){
+              setProgressNote(model + " abhi nahi chal raha (" + res.status + ") — khud " +
+                candidates[idx + 1] + " model try kar raha hu. Tab khula rakho.");
+              return attempt(idx + 1, 0);
+            }
+            throw { friendly: compatFriendlyError(res.status, String(msg)) };
+          });
+        }, function(netErr){
+          if(netRetries < 3){
+            setProgressNote("Internet atka hai — dobara try kar raha hu (" + (netRetries + 1) + "/3)… Tab khula rakho.");
+            return sleepMs(15000 * (netRetries + 1)).then(function(){ return attempt(idx, netRetries + 1); });
+          }
+          throw { friendly: compatFriendlyError(0, "") };
+        });
+      }
+      return attempt(0, 0);
+    }).then(function(text){
+      if(wakeLock) wakeLock.release().catch(function(){});
+      if(window.Notification && Notification.permission === "granted"){
+        try { new Notification("Notes tayyar hain ✓", { body: "Video Notes Q&A tab par notes milenge." }); } catch(e){}
+      }
+      return text;
+    }).catch(function(err){
+      if(wakeLock) wakeLock.release().catch(function(){});
+      if(err && err.friendly) throw err;
+      if(err && err.message === "file-read"){
+        throw { friendly: "Phone se video file padhi nahi gayi. File dobara chuno, ya YouTube link wala tareeka use karo." };
+      }
+      throw { friendly: compatFriendlyError(0, "") };
+    });
+  }
+
+  function callNotes(source, opts, promptText){
+    if(currentProvider() === "gemini") return callGemini(source, opts, promptText);
+    return callOpenAICompat(source, opts, promptText);
+  }
+
   /* ---------- notes dikhana / save karna ---------- */
   function extractTitle(notes){
     var lines = String(notes).split("\n"), i, m;
@@ -1175,9 +1438,9 @@
 
   /* ---------- notes banana ---------- */
   function ensureKey(){
-    var key = trim($("apiKey").value) || trim(storageGet(KEY_STORE) || "");
+    var key = trim($("apiKey").value) || trim(storageGet(keyStoreFor(currentProvider())) || "");
     if(!key){
-      showError("Pehle step 1 me apni free Gemini key daalo — bina key ke Google video nahi dekhega. Key nahi banana to page ke neeche \"Key nahi banana?\" wala free tareeka bhi diya hai.");
+      showError("Pehle step 1 me apni " + providerName() + " key daalo — bina key ke model video nahi dekhega.");
       $("keyCard").scrollIntoView({behavior:"smooth", block:"start"});
       return false;
     }
@@ -1207,7 +1470,7 @@
     var prompt = buildPrompt(promptOpts);
 
     setRunning(true, "Google video dekh raha hai…");
-    callGemini(source, opts, prompt).then(function(text){
+    callNotes(source, opts, prompt).then(function(text){
       currentNotes = trim(text);
       currentTitle = extractTitle(currentNotes);
       currentLink = link;
@@ -1248,7 +1511,7 @@
     }, currentNotes);
 
     setRunning(true, "Notes aage badhaye ja rahe hain…");
-    callGemini(source, opts, prompt).then(function(text){
+    callNotes(source, opts, prompt).then(function(text){
       currentNotes = currentNotes + "\n\n" + trim(text);
       currentTitle = extractTitle(currentNotes);
       if(link) currentLink = link;
@@ -1333,7 +1596,7 @@
     $("saveKeyBtn").addEventListener("click", function(){ clearError(); saveKeyFromInput(true); });
     $("deleteKeyBtn").addEventListener("click", function(){
       $("apiKey").value = "";
-      storageRemove(KEY_STORE);
+      storageRemove(keyStoreFor(currentProvider()));
       refreshKeyStatus();
       showToast("Key is phone se mita di gayi.");
     });
@@ -1359,6 +1622,15 @@
       $("fileInfo").textContent = "18 MB se badi file nahi chalegi — badi video ke liye use YouTube par daal ke link wala tareeka use karo.";
     });
 
+    $("providerSelect").addEventListener("change", setProviderUI);
+    $("loadModelsBtn").addEventListener("click", loadModels);
+    var savedProvider = storageGet(PROVIDER_STORE);
+    if(savedProvider && ["gemini","openrouter","custom"].indexOf(savedProvider) !== -1){
+      $("providerSelect").value = savedProvider;
+    }
+    var savedBase = storageGet(BASEURL_STORE);
+    if(savedBase) $("baseUrl").value = savedBase;
+    setProviderUI();
     $("generateBtn").addEventListener("click", generate);
     $("continueBtn").addEventListener("click", continueNotes);
     $("copyBtn").addEventListener("click", function(){
